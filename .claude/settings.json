@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**)",
+      "Write(app/**)",
+      "Write(scripts/**)",
+      "Write(alembic/**)",
+      "Write(.github/**)",
+      "Write(.env.example)",
+      "Write(pyproject.toml)",
+      "Write(Makefile)",
+      "Write(README.md)",
+      "Bash(make *)",
+      "Bash(alembic *)",
+      "Bash(pytest *)",
+      "Bash(ruff *)",
+      "Bash(mypy *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(rm -rf *)",
+      "Bash(docker system prune *)",
+      "Write(.env)"
+    ]
+  }
+}

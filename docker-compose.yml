@@ -1,0 +1,112 @@
+services:
+  # ── Application ──────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      target: runtime
+    container_name: sass_app
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: api
+    networks:
+      - sass_net
+
+  # ── Celery Worker ─────────────────────────────────────────────────
+  celery_worker:
+    build:
+      context: .
+      target: runtime
+    container_name: sass_worker
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: worker
+    networks:
+      - sass_net
+
+  # ── Celery Beat (scheduler) ───────────────────────────────────────
+  celery_beat:
+    build:
+      context: .
+      target: runtime
+    container_name: sass_beat
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - redis
+    command: beat
+    networks:
+      - sass_net
+
+  # ── PostgreSQL ────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: sass_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sass_db}
+      POSTGRES_USER: ${POSTGRES_USER:-sass_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sass_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sass_user} -d ${POSTGRES_DB:-sass_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sass_net
+
+  # ── Redis ─────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: sass_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sass_net
+
+  # ── MailHog (dev email) ───────────────────────────────────────────
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: sass_mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - sass_net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  sass_net:
+    driver: bridge
