@@ -10,7 +10,7 @@ from app.core.pagination import Page, PageParams
 from app.core.security import hash_password
 from app.models.user import User
 from app.repositories.user import UserRepository
-from app.schemas.user import UserCreate, UserUpdate, UserWithRolesResponse
+from app.schemas.user import UserCreate, UserUpdate
 
 
 class UserService:
@@ -21,7 +21,9 @@ class UserService:
     async def create(self, data: UserCreate) -> User:
         existing = await self.repo.get_by_email(data.email, data.organization_id)
         if existing:
-            raise ConflictError(f"User with email '{data.email}' already exists in this organization")
+            raise ConflictError(
+                f"User with email '{data.email}' already exists in this organization"
+            )
 
         user = await self.repo.create(
             email=data.email,
@@ -50,9 +52,7 @@ class UserService:
         await self.repo.delete(user)
 
     async def list_paginated(self, tenant_id: UUID, params: PageParams) -> Page[User]:
-        items = await self.repo.list_by_tenant(
-            tenant_id, offset=params.offset, limit=params.limit
-        )
+        items = await self.repo.list_by_tenant(tenant_id, offset=params.offset, limit=params.limit)
         total = await self.repo.count(filters={"tenant_id": tenant_id})
         return Page.create(items, total, params)
 

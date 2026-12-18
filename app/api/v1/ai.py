@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Depends, Query
-from uuid import UUID
 
 from app.core.dependencies import CurrentTenantID, CurrentUserID, DBSession, require_permission
-from app.core.pagination import Page, PageParams
 from app.schemas.ai import (
     AICompletionRequest,
     AICompletionResponse,
@@ -38,6 +36,7 @@ async def list_ai_logs(
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> list[AIInteractionLogResponse]:
     from app.repositories.ai import AIInteractionLogRepository
+
     repo = AIInteractionLogRepository(db)
     logs = await repo.list_by_tenant(tenant_id, offset=(page - 1) * page_size, limit=page_size)
     return [AIInteractionLogResponse.model_validate(log) for log in logs]
@@ -55,6 +54,7 @@ async def configure_provider(
     db: DBSession,
 ) -> AIProviderConfigResponse:
     from app.repositories.ai import AIProviderConfigRepository
+
     repo = AIProviderConfigRepository(db)
     config = await repo.create(
         tenant_id=tenant_id,

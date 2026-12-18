@@ -26,11 +26,10 @@ def send_notification_task(self, notification_id: str) -> dict:
 
 
 async def _send_notification(task, notification_id: UUID) -> dict:
-    from sqlalchemy.ext.asyncio import AsyncSession
 
+    from app.core.enums import NotificationType
     from app.infrastructure.database import AsyncSessionLocal
     from app.repositories.notification import NotificationRepository
-    from app.core.enums import NotificationType
 
     async with AsyncSessionLocal() as session:
         repo = NotificationRepository(session)
@@ -41,6 +40,7 @@ async def _send_notification(task, notification_id: UUID) -> dict:
         try:
             if notification.type == NotificationType.EMAIL:
                 from app.integrations.email.smtp import SMTPEmailProvider
+
                 provider = SMTPEmailProvider()
                 provider_name = "smtp"
                 msg_id = await provider.send(
@@ -50,6 +50,7 @@ async def _send_notification(task, notification_id: UUID) -> dict:
                 )
             elif notification.type == NotificationType.WHATSAPP:
                 from app.integrations.whatsapp.client import WhatsAppClient
+
                 client = WhatsAppClient()
                 provider_name = "whatsapp"
                 msg_id = await client.send_message(
@@ -61,6 +62,7 @@ async def _send_notification(task, notification_id: UUID) -> dict:
 
             await repo.update(notification, status="sent")
             from app.repositories.notification import NotificationLogRepository
+
             log_repo = NotificationLogRepository(session)
             await log_repo.create(
                 tenant_id=notification.tenant_id,
@@ -73,5 +75,9 @@ async def _send_notification(task, notification_id: UUID) -> dict:
             return {"status": "sent"}
 
         except Exception as exc:
-            logger.error("send_notification_task.failed", error=str(exc), notification_id=str(notification_id))
+            logger.error(
+                "send_notification_task.failed",
+                error=str(exc),
+                notification_id=str(notification_id),
+            )
             raise task.retry(exc=exc, countdown=60)

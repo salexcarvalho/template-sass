@@ -24,9 +24,11 @@ async def test_get_me(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_login(client: AsyncClient) -> None:
+async def test_login() -> None:
     # Use a fresh unauthenticated client
-    from httpx import AsyncClient as FreshClient, ASGITransport
+    from httpx import ASGITransport
+    from httpx import AsyncClient as FreshClient
+
     from app.main import create_app
 
     app = create_app()

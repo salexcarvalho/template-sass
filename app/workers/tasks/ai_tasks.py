@@ -17,14 +17,18 @@ def _run_async(coro):
         loop.close()
 
 
-@celery.task(name="ai_tasks.run_completion", bind=True, max_retries=2)
-def run_ai_completion_task(self, tenant_id: str, user_id: str, prompt: str, context_ref: str | None = None) -> dict:
+@celery.task(name="ai_tasks.run_completion", max_retries=2)
+def run_ai_completion_task(
+    tenant_id: str, user_id: str, prompt: str, context_ref: str | None = None
+) -> dict:
     """Run an AI completion asynchronously and store the result in the log."""
     logger.info("run_ai_completion_task.start", tenant_id=tenant_id)
     return _run_async(_run_completion(tenant_id, user_id, prompt, context_ref))
 
 
-async def _run_completion(tenant_id: str, user_id: str, prompt: str, context_ref: str | None) -> dict:
+async def _run_completion(
+    tenant_id: str, user_id: str, prompt: str, context_ref: str | None
+) -> dict:
     from app.infrastructure.database import AsyncSessionLocal
     from app.schemas.ai import AICompletionRequest
     from app.services.ai import AIService

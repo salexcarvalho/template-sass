@@ -24,6 +24,6 @@ class NotificationLog(TenantBaseModel):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     attempt: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 
-    notification: Mapped["Notification"] = relationship(  # noqa: F821
+    notification: Mapped[Notification] = relationship(  # noqa: F821
         "Notification", back_populates="logs", lazy="noload"
     )

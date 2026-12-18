@@ -1,5 +1,3 @@
-from uuid import UUID
-
 from fastapi import APIRouter, Depends
 
 from app.core.dependencies import CurrentTenantID, DBSession, require_role

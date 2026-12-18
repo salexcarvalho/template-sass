@@ -16,11 +16,8 @@ from app.main import create_app
 from app.models.organization import Organization
 from app.models.user import User
 
-
 # ── Test database engine ──────────────────────────────────────────────
-TEST_DATABASE_URL = str(settings.DATABASE_URL).replace(
-    "/sass_db", "/sass_test"
-)
+TEST_DATABASE_URL = str(settings.DATABASE_URL).replace("/sass_db", "/sass_test")
 
 test_engine = create_async_engine(TEST_DATABASE_URL, echo=False)
 TestSessionLocal = async_sessionmaker(test_engine, expire_on_commit=False)
@@ -106,8 +103,6 @@ async def client(db: AsyncSession, admin_token: str) -> AsyncGenerator[AsyncClie
 
     app.dependency_overrides[get_db] = override_db
 
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as ac:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         ac.headers["Authorization"] = f"Bearer {admin_token}"
         yield ac

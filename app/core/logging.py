@@ -11,8 +11,8 @@ from app.core.config import settings
 
 
 def _add_app_info(
-    logger: logging.Logger,
-    method_name: str,
+    _logger: logging.Logger,
+    _method_name: str,
     event_dict: EventDict,
 ) -> EventDict:
     event_dict["app"] = settings.APP_SLUG
@@ -21,8 +21,8 @@ def _add_app_info(
 
 
 def _drop_color_message_key(
-    logger: logging.Logger,
-    method_name: str,
+    _logger: logging.Logger,
+    _method_name: str,
     event_dict: EventDict,
 ) -> EventDict:
     event_dict.pop("color_message", None)

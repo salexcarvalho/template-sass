@@ -1,9 +1,19 @@
-from fastapi import APIRouter, Depends, Query
 from uuid import UUID
 
-from app.core.dependencies import CurrentTenantID, CurrentUserID, DBSession, require_permission
-from app.core.pagination import Page, PageParams
-from app.schemas.notification import NotificationCreate, NotificationLogResponse, NotificationResponse
+from fastapi import APIRouter, Depends, Query
+
+from app.core.dependencies import (
+    CurrentTenantID,
+    DBSession,
+    get_current_tenant_id,
+    require_permission,
+)
+from app.core.pagination import Page
+from app.schemas.notification import (
+    NotificationCreate,
+    NotificationLogResponse,
+    NotificationResponse,
+)
 from app.services.notification import NotificationService
 
 router = APIRouter()
@@ -55,11 +65,13 @@ async def list_notifications(
 @router.get(
     "/{notification_id}/logs",
     response_model=list[NotificationLogResponse],
-    dependencies=[Depends(require_permission("notifications:read"))],
+    dependencies=[
+        Depends(require_permission("notifications:read")),
+        Depends(get_current_tenant_id),
+    ],
 )
 async def get_notification_logs(
     notification_id: UUID,
-    tenant_id: CurrentTenantID,
     db: DBSession,
 ) -> list[NotificationLogResponse]:
     service = NotificationService(db)

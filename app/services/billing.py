@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import NotFoundError
 from app.models.subscription import Subscription
 from app.models.subscription_plan import SubscriptionPlan
-from app.repositories.subscription import SubscriptionRepository
 from app.repositories.base import BaseRepository
+from app.repositories.subscription import SubscriptionRepository
 
 
 class BillingService:
@@ -22,6 +22,7 @@ class BillingService:
 
     async def list_plans(self) -> list[SubscriptionPlan]:
         from sqlalchemy import select
+
         stmt = select(SubscriptionPlan).where(SubscriptionPlan.is_active == True)  # noqa: E712
         result = await self.session.execute(stmt)
         return list(result.scalars().all())

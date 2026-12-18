@@ -26,7 +26,7 @@ def check_expired_subscriptions() -> dict:
 async def _check_expired() -> dict:
     from datetime import UTC, datetime
 
-    from sqlalchemy import select, update
+    from sqlalchemy import update
 
     from app.infrastructure.database import AsyncSessionLocal
     from app.models.subscription import Subscription

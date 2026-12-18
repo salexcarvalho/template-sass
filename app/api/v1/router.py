@@ -1,16 +1,16 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
-    auth,
-    users,
-    organizations,
-    billing,
-    notifications,
     ai,
-    files,
-    webhooks,
     audit,
+    auth,
+    billing,
+    files,
     health,
+    notifications,
+    organizations,
+    users,
+    webhooks,
 )
 
 api_v1_router = APIRouter()

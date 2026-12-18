@@ -29,13 +29,13 @@ class FileService:
         content = await file.read()
 
         if len(content) > max_bytes:
-            raise ValidationError(
-                f"File exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB} MB"
-            )
+            raise ValidationError(f"File exceeds maximum size of {settings.MAX_UPLOAD_SIZE_MB} MB")
 
         backend = self._get_backend()
         stored_name = f"{tenant_id}/{uuid.uuid4()}_{file.filename}"
-        url = await backend.save(content, stored_name, file.content_type or "application/octet-stream")
+        url = await backend.save(
+            content, stored_name, file.content_type or "application/octet-stream"
+        )
 
         return await self.repo.create(
             tenant_id=tenant_id,
@@ -53,6 +53,7 @@ class FileService:
         record = await self.repo.get_or_raise(file_id)
         if record.tenant_id != tenant_id:
             from app.core.exceptions import AuthorizationError
+
             raise AuthorizationError()
 
         backend = self._get_backend()

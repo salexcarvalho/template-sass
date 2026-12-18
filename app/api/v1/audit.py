@@ -1,10 +1,8 @@
 from fastapi import APIRouter, Depends, Query
-from uuid import UUID
 
 from app.core.dependencies import CurrentTenantID, DBSession, require_permission
-from app.core.pagination import Page
-from app.schemas.health import AuditLogResponse
 from app.repositories.audit_log import AuditLogRepository
+from app.schemas.health import AuditLogResponse
 
 router = APIRouter()
 

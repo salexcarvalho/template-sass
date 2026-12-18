@@ -33,6 +33,6 @@ class Notification(TenantBaseModel):
     template_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     metadata_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    logs: Mapped[list["NotificationLog"]] = relationship(
+    logs: Mapped[list[NotificationLog]] = relationship(
         "NotificationLog", back_populates="notification", lazy="noload"
     )

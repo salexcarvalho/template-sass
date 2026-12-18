@@ -30,6 +30,7 @@ bash scripts/create_module.sh dental
 3. Registre o router em `app/api/v1/router.py`:
    ```python
    from app.modules.dental.router import router as dental_router
+
    api_v1_router.include_router(dental_router, prefix="/dental", tags=["Dental"])
    ```
 4. Importe os models em `alembic/env.py` para que as migrations sejam detectadas:

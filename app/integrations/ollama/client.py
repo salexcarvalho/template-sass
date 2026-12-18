@@ -24,8 +24,13 @@ class OllamaProvider(BaseAIProvider):
             "prompt": prompt,
             "stream": False,
         }
+        options: dict = {}
         if temperature is not None:
-            payload["options"] = {"temperature": temperature}
+            options["temperature"] = temperature
+        if max_tokens is not None:
+            options["num_predict"] = max_tokens
+        if options:
+            payload["options"] = options
 
         async with httpx.AsyncClient(timeout=120) as client:
             response = await client.post(f"{self.base_url}/api/generate", json=payload)

@@ -110,10 +110,9 @@ class Settings(BaseSettings):
         return self.ENVIRONMENT == "test"
 
     @model_validator(mode="after")
-    def validate_production_settings(self) -> "Settings":
-        if self.is_production:
-            if "change-me" in self.SECRET_KEY:
-                raise ValueError("SECRET_KEY must be changed in production")
+    def validate_production_settings(self) -> Settings:
+        if self.is_production and "change-me" in self.SECRET_KEY:
+            raise ValueError("SECRET_KEY must be changed in production")
         return self
 
 

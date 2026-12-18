@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import os
 from pathlib import Path
+from typing import override
 
 import aiofiles
 
@@ -15,6 +15,7 @@ class LocalStorage(StorageBackend):
         self.base_dir = Path(settings.UPLOAD_DIR)
         self.base_dir.mkdir(parents=True, exist_ok=True)
 
+    @override
     async def save(self, content: bytes, path: str, content_type: str) -> str:
         full_path = self.base_dir / path
         full_path.parent.mkdir(parents=True, exist_ok=True)

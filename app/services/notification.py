@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import NotificationStatus, NotificationType
+from app.core.enums import NotificationStatus
 from app.models.notification import Notification
 from app.repositories.notification import NotificationLogRepository, NotificationRepository
 from app.schemas.notification import NotificationCreate
@@ -29,6 +29,7 @@ class NotificationService:
 
         # Enqueue to Celery
         from app.workers.tasks.notification_tasks import send_notification_task
+
         send_notification_task.delay(str(notification.id))
 
         return notification
