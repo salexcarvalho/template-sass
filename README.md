@@ -1,6 +1,6 @@
 # Template SaaS Multi-Tenant — Python Backend
 
-[![CI](https://github.com/seu-usuario/template-sass/actions/workflows/ci.yml/badge.svg)](https://github.com/seu-usuario/template-sass/actions/workflows/ci.yml)
+[![CI](https://github.com/salexcarvalho/template-sass/actions/workflows/ci.yml/badge.svg)](https://github.com/salexcarvalho/template-sass/actions/workflows/ci.yml)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green.svg)](https://fastapi.tiangolo.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -74,7 +74,7 @@ Services nunca acessam o banco diretamente. Repositories não contêm lógica de
 ### 1. Clone e configure
 
 ```bash
-git clone https://github.com/seu-usuario/template-sass.git meu-saas
+git clone https://github.com/salexcarvalho/template-sass.git meu-saas
 cd meu-saas
 cp .env.example .env
 # Edite .env com suas configurações
