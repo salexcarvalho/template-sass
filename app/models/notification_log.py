@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import uuid
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import TenantBaseModel
+
+if TYPE_CHECKING:
+    from app.models.notification import Notification
 
 
 class NotificationLog(TenantBaseModel):
@@ -24,6 +28,6 @@ class NotificationLog(TenantBaseModel):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     attempt: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
 
-    notification: Mapped[Notification] = relationship(  # noqa: F821
+    notification: Mapped[Notification] = relationship(
         "Notification", back_populates="logs", lazy="noload"
     )

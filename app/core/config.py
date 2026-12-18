@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
-    def parse_cors(cls, v: Any) -> list[str]:
+    def parse_cors(cls, v: Any) -> Any:
         if isinstance(v, str):
             return json.loads(v)
         return v
@@ -116,4 +116,4 @@ class Settings(BaseSettings):
         return self
 
 
-settings = Settings()  # type: ignore[call-arg]
+settings = Settings()

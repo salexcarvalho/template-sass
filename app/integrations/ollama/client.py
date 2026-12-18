@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 import httpx
 
 from app.core.config import settings
@@ -19,12 +21,12 @@ class OllamaProvider(BaseAIProvider):
         max_tokens: int | None = None,
         temperature: float | None = None,
     ) -> AIResult:
-        payload: dict = {
+        payload: dict[str, Any] = {
             "model": model,
             "prompt": prompt,
             "stream": False,
         }
-        options: dict = {}
+        options: dict[str, Any] = {}
         if temperature is not None:
             options["temperature"] = temperature
         if max_tokens is not None:

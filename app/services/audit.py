@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 from uuid import UUID
 
 from fastapi import Request
@@ -25,7 +26,7 @@ class AuditService:
         resource_id: str | None = None,
         description: str | None = None,
         request: Request | None = None,
-        changes: dict | None = None,
+        changes: dict[str, Any] | None = None,
     ) -> None:
         ip_address: str | None = None
         user_agent: str | None = None

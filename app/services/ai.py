@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ExternalServiceError
+from app.integrations.base import BaseAIProvider
 from app.repositories.ai import AIInteractionLogRepository, AIProviderConfigRepository
 from app.schemas.ai import AICompletionRequest, AICompletionResponse
 
@@ -75,7 +76,7 @@ class AIService:
             log_id=log.id,
         )
 
-    def _get_provider(self, provider_name: str) -> object:
+    def _get_provider(self, provider_name: str) -> BaseAIProvider:
         from app.integrations.ollama.client import OllamaProvider
         from app.integrations.openai.client import OpenAIProvider
 

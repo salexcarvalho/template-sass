@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.enums import StorageBackend
 from app.core.exceptions import ValidationError
+from app.integrations.storage.base import StorageBackend as BaseStorageBackend
 from app.models.uploaded_file import UploadedFile
 from app.repositories.file import UploadedFileRepository
 
@@ -60,7 +61,7 @@ class FileService:
         await backend.delete(record.stored_name)
         await self.repo.delete(record)
 
-    def _get_backend(self) -> object:
+    def _get_backend(self) -> BaseStorageBackend:
         from app.integrations.storage.local import LocalStorage
         from app.integrations.storage.s3 import S3Storage
 

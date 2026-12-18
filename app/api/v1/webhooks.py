@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Request
 
 from app.core.logging import get_logger
@@ -7,7 +9,7 @@ logger = get_logger(__name__)
 
 
 @router.post("/incoming", include_in_schema=False)
-async def receive_webhook(request: Request) -> dict:
+async def receive_webhook(request: Request) -> dict[str, Any]:
     """
     Generic webhook receiver.
     Extend this to handle events from external providers

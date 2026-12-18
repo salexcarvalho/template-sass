@@ -67,7 +67,7 @@ dev = [
     "mypy>=1.13.0",
     "types-passlib>=1.7.7",
     "types-python-jose>=3.3.4",
-    "sqlalchemy[mypy]>=2.0.36",
+    "celery-types>=0.22.0",
 ]
 
 [tool.ruff]
@@ -97,7 +97,7 @@ known-first-party = ["app"]
 python_version = "3.12"
 strict = true
 ignore_missing_imports = true
-plugins = ["pydantic.mypy", "sqlalchemy.ext.mypy.plugin"]
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import NotFoundError
 from app.models.subscription import Subscription
 from app.models.subscription_plan import SubscriptionPlan
-from app.repositories.base import BaseRepository
 from app.repositories.subscription import SubscriptionRepository
 
 
@@ -15,7 +15,6 @@ class BillingService:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
         self.subscription_repo = SubscriptionRepository(session)
-        self.plan_repo = BaseRepository.__class_getitem__(SubscriptionPlan)  # type: ignore[misc]
 
     async def get_active_subscription(self, tenant_id: UUID) -> Subscription | None:
         return await self.subscription_repo.get_active_by_tenant(tenant_id)
@@ -23,7 +22,7 @@ class BillingService:
     async def list_plans(self) -> list[SubscriptionPlan]:
         from sqlalchemy import select
 
-        stmt = select(SubscriptionPlan).where(SubscriptionPlan.is_active == True)  # noqa: E712
+        stmt = select(SubscriptionPlan).where(SubscriptionPlan.is_active.is_(True))
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
@@ -55,7 +54,7 @@ class BillingService:
             canceled_at=datetime.now(UTC),
         )
 
-    async def handle_stripe_webhook(self, event_type: str, payload: dict) -> None:
+    async def handle_stripe_webhook(self, event_type: str, payload: dict[str, Any]) -> None:
         """
         Dispatch Stripe webhook events to the appropriate handler.
         Extend this method to handle additional event types.
@@ -69,10 +68,10 @@ class BillingService:
         if handler:
             await handler(payload)
 
-    async def _on_subscription_created(self, payload: dict) -> None:
+    async def _on_subscription_created(self, payload: dict[str, Any]) -> None:
         pass  # TODO: implement per project needs
 
-    async def _on_subscription_updated(self, payload: dict) -> None:
+    async def _on_subscription_updated(self, payload: dict[str, Any]) -> None:
         stripe_id = payload.get("id")
         if not stripe_id:
             return
@@ -80,7 +79,7 @@ class BillingService:
         if sub:
             await self.subscription_repo.update(sub, status=payload.get("status", sub.status))
 
-    async def _on_subscription_deleted(self, payload: dict) -> None:
+    async def _on_subscription_deleted(self, payload: dict[str, Any]) -> None:
         stripe_id = payload.get("id")
         if not stripe_id:
             return

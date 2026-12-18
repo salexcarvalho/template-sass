@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Generator
 
 import pytest
 import pytest_asyncio
@@ -24,14 +24,14 @@ TestSessionLocal = async_sessionmaker(test_engine, expire_on_commit=False)
 
 
 @pytest.fixture(scope="session")
-def event_loop():
+def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
     loop = asyncio.new_event_loop()
     yield loop
     loop.close()
 
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
-async def setup_db():
+async def setup_db() -> AsyncGenerator[None, None]:
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
@@ -78,7 +78,7 @@ async def admin_user(db: AsyncSession, organization: Organization) -> User:
     return user
 
 
-@pytest_asyncio.fixture
+@pytest.fixture
 def admin_token(admin_user: User) -> str:
     return create_access_token(
         str(admin_user.id),
@@ -98,7 +98,7 @@ async def client(db: AsyncSession, admin_token: str) -> AsyncGenerator[AsyncClie
 
     from app.core.dependencies import get_db
 
-    async def override_db():
+    async def override_db() -> AsyncGenerator[AsyncSession, None]:
         yield db
 
     app.dependency_overrides[get_db] = override_db

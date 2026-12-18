@@ -1,3 +1,5 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, Request
 
 from app.core.dependencies import CurrentTenantID, DBSession, require_role
@@ -69,7 +71,7 @@ async def create_checkout(
 
 
 @router.post("/webhook/stripe", include_in_schema=False)
-async def stripe_webhook(request: Request, db: DBSession) -> dict:
+async def stripe_webhook(request: Request, db: DBSession) -> dict[str, Any]:
     from app.core.exceptions import AuthenticationError
     from app.integrations.stripe.client import StripeClient
 

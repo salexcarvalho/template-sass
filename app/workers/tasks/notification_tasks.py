@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Coroutine
+from typing import Any
 from uuid import UUID
+
+from celery import Task
 
 from app.core.logging import get_logger
 from app.workers.celery_app import celery
@@ -9,7 +13,7 @@ from app.workers.celery_app import celery
 logger = get_logger(__name__)
 
 
-def _run_async(coro):
+def _run_async[T](coro: Coroutine[Any, Any, T]) -> T:
     """Helper to run async code from a sync Celery task."""
     loop = asyncio.new_event_loop()
     try:
@@ -19,13 +23,15 @@ def _run_async(coro):
 
 
 @celery.task(name="notification_tasks.send_notification", bind=True, max_retries=3)
-def send_notification_task(self, notification_id: str) -> dict:
+def send_notification_task(self: Task[..., dict[str, Any]], notification_id: str) -> dict[str, Any]:
     """Deliver a queued notification via its configured channel."""
     logger.info("send_notification_task.start", notification_id=notification_id)
     return _run_async(_send_notification(self, UUID(notification_id)))
 
 
-async def _send_notification(task, notification_id: UUID) -> dict:
+async def _send_notification(
+    task: Task[..., dict[str, Any]], notification_id: UUID
+) -> dict[str, Any]:
 
     from app.core.enums import NotificationType
     from app.infrastructure.database import AsyncSessionLocal
