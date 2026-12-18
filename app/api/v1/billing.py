@@ -1,5 +1,6 @@
+from typing import Any
+
 from fastapi import APIRouter, Depends, Request
-from uuid import UUID
 
 from app.core.dependencies import CurrentTenantID, DBSession, require_role
 from app.schemas.billing import (
@@ -39,23 +40,24 @@ async def create_checkout(
     tenant_id: CurrentTenantID,
     db: DBSession,
 ) -> CheckoutResponse:
+
     from app.integrations.stripe.client import StripeClient
-    from app.repositories.organization import OrganizationRepository
-    from sqlalchemy import select
     from app.models.subscription_plan import SubscriptionPlan
+    from app.repositories.organization import OrganizationRepository
 
     result = await db.execute(
-        __import__("sqlalchemy", fromlist=["select"]).select(SubscriptionPlan).where(
-            SubscriptionPlan.id == body.plan_id
-        )
+        __import__("sqlalchemy", fromlist=["select"])
+        .select(SubscriptionPlan)
+        .where(SubscriptionPlan.id == body.plan_id)
     )
     plan = result.scalar_one_or_none()
     if not plan or not plan.stripe_price_id:
         from app.core.exceptions import NotFoundError
+
         raise NotFoundError("Plan not found or not configured for Stripe")
 
     org_repo = OrganizationRepository(db)
-    org = await org_repo.get_or_raise(tenant_id)
+    await org_repo.get_or_raise(tenant_id)
 
     client = StripeClient()
     session_data = await client.create_checkout_session(
@@ -69,8 +71,7 @@ async def create_checkout(
 
 
 @router.post("/webhook/stripe", include_in_schema=False)
-async def stripe_webhook(request: Request, db: DBSession) -> dict:
-    from app.core.config import settings
+async def stripe_webhook(request: Request, db: DBSession) -> dict[str, Any]:
     from app.core.exceptions import AuthenticationError
     from app.integrations.stripe.client import StripeClient
 
@@ -82,6 +83,7 @@ async def stripe_webhook(request: Request, db: DBSession) -> dict:
         raise AuthenticationError("Invalid Stripe webhook signature")
 
     import json
+
     event = json.loads(payload)
     service = BillingService(db)
     await service.handle_stripe_webhook(event["type"], event.get("data", {}).get("object", {}))

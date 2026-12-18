@@ -35,7 +35,7 @@ class UserResponse(BaseResponse):
 
 
 class UserWithRolesResponse(UserResponse):
-    roles: list["RoleSimple"]
+    roles: list[RoleSimple]
 
 
 class RoleSimple(BaseSchema):

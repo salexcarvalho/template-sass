@@ -2,9 +2,8 @@
 Module: {{MODULE_NAME}}
 Celery tasks — async background jobs for this module.
 """
-from __future__ import annotations
 
-from app.workers.celery_app import celery
+from __future__ import annotations
 
 
 # @celery.task(name="{{module}}_tasks.my_task")

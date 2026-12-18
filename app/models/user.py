@@ -19,8 +19,12 @@ if TYPE_CHECKING:
 user_roles = Table(
     "user_roles",
     Base.metadata,
-    Column("user_id", UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
-    Column("role_id", UUID(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "user_id", UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    ),
+    Column(
+        "role_id", UUID(as_uuid=True), ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True
+    ),
 )
 
 
@@ -45,9 +49,7 @@ class User(TenantBaseModel):
         index=True,
     )
 
-    organization: Mapped["Organization"] = relationship(
+    organization: Mapped[Organization] = relationship(
         "Organization", back_populates="users", lazy="selectin"
     )
-    roles: Mapped[list["Role"]] = relationship(
-        "Role", secondary=user_roles, lazy="selectin"
-    )
+    roles: Mapped[list[Role]] = relationship("Role", secondary=user_roles, lazy="selectin")

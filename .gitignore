@@ -76,3 +76,12 @@ logs/
 # Distribution
 *.tar.gz
 *.whl
+
+# Config local de ferramentas de IA (pessoal, não versionar)
+.rtk/
+/CLAUDE.md
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/memory/
+.claude/tmp/
+graphify-out/

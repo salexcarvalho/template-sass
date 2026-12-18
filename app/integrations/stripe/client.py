@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+from typing import Any
 
 import httpx
 
@@ -27,9 +28,9 @@ class StripeClient:
         customer_email: str,
         success_url: str,
         cancel_url: str,
-        metadata: dict | None = None,
-    ) -> dict:
-        payload: dict = {
+        metadata: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
             "mode": "subscription",
             "line_items[0][price]": price_id,
             "line_items[0][quantity]": "1",
@@ -51,7 +52,8 @@ class StripeClient:
         if response.status_code != 200:
             raise ExternalServiceError(f"Stripe error: {response.text}")
 
-        return response.json()
+        result: dict[str, Any] = response.json()
+        return result
 
     def verify_webhook_signature(self, payload: bytes, signature: str) -> bool:
         """Verify Stripe webhook signature (HMAC-SHA256)."""

@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, UploadFile
 from uuid import UUID
+
+from fastapi import APIRouter, Depends, UploadFile
 
 from app.core.dependencies import CurrentTenantID, CurrentUserID, DBSession, require_permission
 from app.schemas.health import UploadedFileResponse

@@ -34,17 +34,21 @@ class Subscription(TenantBaseModel):
         String(20), nullable=False, default=SubscriptionStatus.TRIALING
     )
     trial_ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    current_period_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    current_period_start: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    current_period_end: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     canceled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Stripe references
-    stripe_subscription_id: Mapped[str | None] = mapped_column(String(100), nullable=True, unique=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(
+        String(100), nullable=True, unique=True
+    )
     stripe_customer_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
-    organization: Mapped["Organization"] = relationship(
+    organization: Mapped[Organization] = relationship(
         "Organization", back_populates="subscriptions", lazy="selectin"
     )
-    plan: Mapped["SubscriptionPlan"] = relationship(
-        "SubscriptionPlan", lazy="selectin"
-    )
+    plan: Mapped[SubscriptionPlan] = relationship("SubscriptionPlan", lazy="selectin")

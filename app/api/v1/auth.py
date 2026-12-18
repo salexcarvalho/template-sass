@@ -15,10 +15,11 @@ async def login(body: LoginRequest, db: DBSession) -> TokenResponse:
 
 @router.post("/refresh", response_model=AccessTokenResponse)
 async def refresh_token(body: RefreshTokenRequest, db: DBSession) -> AccessTokenResponse:
-    from app.core.security import create_access_token, decode_refresh_token
-    from app.core.exceptions import AuthenticationError
-    from app.repositories.user import UserRepository
     from uuid import UUID
+
+    from app.core.exceptions import AuthenticationError
+    from app.core.security import decode_refresh_token
+    from app.repositories.user import UserRepository
 
     try:
         payload = decode_refresh_token(body.refresh_token)

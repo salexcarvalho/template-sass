@@ -4,12 +4,11 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AuthenticationError, ConflictError, NotFoundError
+from app.core.exceptions import AuthenticationError
 from app.core.security import (
     create_access_token,
     create_refresh_token,
     decode_refresh_token,
-    hash_password,
     verify_password,
 )
 from app.models.user import User
@@ -46,11 +45,7 @@ class AuthService:
         return self._build_token_response(user)
 
     def _build_token_response(self, user: User) -> TokenResponse:
-        permissions = [
-            p.name
-            for role in user.roles
-            for p in role.permissions
-        ]
+        permissions = [p.name for role in user.roles for p in role.permissions]
         roles = [r.name for r in user.roles]
 
         extra_claims = {

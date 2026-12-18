@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 import httpx
 
 from app.core.config import settings
@@ -19,13 +21,18 @@ class OllamaProvider(BaseAIProvider):
         max_tokens: int | None = None,
         temperature: float | None = None,
     ) -> AIResult:
-        payload: dict = {
+        payload: dict[str, Any] = {
             "model": model,
             "prompt": prompt,
             "stream": False,
         }
+        options: dict[str, Any] = {}
         if temperature is not None:
-            payload["options"] = {"temperature": temperature}
+            options["temperature"] = temperature
+        if max_tokens is not None:
+            options["num_predict"] = max_tokens
+        if options:
+            payload["options"] = options
 
         async with httpx.AsyncClient(timeout=120) as client:
             response = await client.post(f"{self.base_url}/api/generate", json=payload)

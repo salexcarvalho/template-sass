@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
-from typing import Annotated
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from typing import Annotated, Any
 from uuid import UUID
 
-import structlog
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
 from app.core.exceptions import AuthenticationError, AuthorizationError
 from app.core.security import decode_access_token
 from app.infrastructure.database import AsyncSessionLocal
@@ -33,7 +31,7 @@ DBSession = Annotated[AsyncSession, Depends(get_db)]
 
 async def get_current_user_payload(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-) -> dict:
+) -> dict[str, Any]:
     """Decode and validate JWT, returning its payload."""
     if credentials is None:
         raise AuthenticationError("Missing authorization token")
@@ -44,7 +42,7 @@ async def get_current_user_payload(
     return payload
 
 
-TokenPayload = Annotated[dict, Depends(get_current_user_payload)]
+TokenPayload = Annotated[dict[str, Any], Depends(get_current_user_payload)]
 
 
 async def get_current_user_id(payload: TokenPayload) -> UUID:
@@ -69,7 +67,7 @@ async def get_current_tenant_id(payload: TokenPayload) -> UUID:
 CurrentTenantID = Annotated[UUID, Depends(get_current_tenant_id)]
 
 
-def require_permission(permission: str):
+def require_permission(permission: str) -> Callable[..., Awaitable[None]]:
     """
     Dependency factory that verifies the current user has a specific permission.
 
@@ -86,14 +84,12 @@ def require_permission(permission: str):
             return
 
         if permission not in permissions:
-            raise AuthorizationError(
-                f"Permission '{permission}' is required"
-            )
+            raise AuthorizationError(f"Permission '{permission}' is required")
 
-    return Depends(_check)
+    return _check
 
 
-def require_role(*roles: str):
+def require_role(*roles: str) -> Callable[..., Awaitable[None]]:
     """
     Dependency factory that verifies the current user has one of the given roles.
 
@@ -104,8 +100,6 @@ def require_role(*roles: str):
     async def _check(payload: TokenPayload) -> None:
         user_roles: list[str] = payload.get("roles", [])
         if not any(r in user_roles for r in roles):
-            raise AuthorizationError(
-                f"One of roles {list(roles)} is required"
-            )
+            raise AuthorizationError(f"One of roles {list(roles)} is required")
 
-    return Depends(_check)
+    return _check

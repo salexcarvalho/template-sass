@@ -43,6 +43,6 @@ class WhatsAppClient:
             raise ExternalServiceError(f"WhatsApp API error: {response.text}")
 
         data = response.json()
-        message_id = data.get("key", {}).get("id")
+        message_id: str | None = data.get("key", {}).get("id")
         logger.info("whatsapp.sent", to=to, message_id=message_id)
         return message_id

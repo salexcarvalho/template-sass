@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 
 from app.schemas.health import HealthResponse
 
@@ -6,12 +6,13 @@ router = APIRouter()
 
 
 @router.get("/health", response_model=HealthResponse)
-async def health(request: Request) -> HealthResponse:
+async def health() -> HealthResponse:
     db_status = "ok"
     redis_status = "ok"
 
     try:
         from app.infrastructure.database import engine
+
         async with engine.connect() as conn:
             await conn.execute(__import__("sqlalchemy", fromlist=["text"]).text("SELECT 1"))
     except Exception:
@@ -19,7 +20,9 @@ async def health(request: Request) -> HealthResponse:
 
     try:
         import redis.asyncio as aioredis
+
         from app.core.config import settings
+
         r = aioredis.from_url(str(settings.REDIS_URL))
         await r.ping()
         await r.aclose()

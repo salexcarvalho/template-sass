@@ -3,8 +3,6 @@ from __future__ import annotations
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password, verify_password
-from app.models.organization import Organization
 from app.models.user import User
 from app.services.auth import AuthService
 

@@ -15,7 +15,7 @@ class AIProviderConfigRepository(BaseRepository[AIProviderConfig]):
     async def get_active_by_tenant(self, tenant_id: UUID) -> AIProviderConfig | None:
         stmt = (
             select(AIProviderConfig)
-            .where(AIProviderConfig.tenant_id == tenant_id, AIProviderConfig.is_active == True)  # noqa: E712
+            .where(AIProviderConfig.tenant_id == tenant_id, AIProviderConfig.is_active.is_(True))
             .order_by(AIProviderConfig.created_at.desc())
         )
         result = await self.session.execute(stmt)

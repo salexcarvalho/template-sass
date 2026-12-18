@@ -1,11 +1,6 @@
 from __future__ import annotations
 
-from typing import Generic, TypeVar
-
 from pydantic import BaseModel, Field
-
-
-T = TypeVar("T")
 
 
 class PageParams(BaseModel):
@@ -21,7 +16,7 @@ class PageParams(BaseModel):
         return self.page_size
 
 
-class Page(BaseModel, Generic[T]):
+class Page[T](BaseModel):
     items: list[T]
     total: int
     page: int
@@ -29,7 +24,7 @@ class Page(BaseModel, Generic[T]):
     pages: int
 
     @classmethod
-    def create(cls, items: list[T], total: int, params: PageParams) -> "Page[T]":
+    def create(cls, items: list[T], total: int, params: PageParams) -> Page[T]:
         pages = max(1, -(-total // params.page_size))  # ceiling division
         return cls(
             items=items,

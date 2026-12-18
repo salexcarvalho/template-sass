@@ -15,7 +15,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python deps into a prefix
-COPY pyproject.toml .
+COPY pyproject.toml README.md ./
+COPY app ./app
 RUN pip install --prefix=/install .
 
 # ─── Stage 2: Runtime ───────────────────────────────────────────────

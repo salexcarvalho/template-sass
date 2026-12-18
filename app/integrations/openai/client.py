@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 import httpx
 
 from app.core.config import settings
@@ -23,7 +25,7 @@ class OpenAIProvider(BaseAIProvider):
         if not self.api_key:
             raise ExternalServiceError("OpenAI API key not configured")
 
-        payload: dict = {
+        payload: dict[str, Any] = {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
         }

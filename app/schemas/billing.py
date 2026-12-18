@@ -3,8 +3,6 @@ from __future__ import annotations
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import Field
-
 from app.core.enums import BillingInterval, SubscriptionStatus
 from app.schemas.base import BaseResponse, BaseSchema
 

@@ -1,11 +1,10 @@
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.exceptions import (
@@ -19,9 +18,10 @@ from app.core.middleware import LoggingMiddleware, RequestIDMiddleware, TenantMi
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
     setup_logging()
     from app.core.logging import get_logger
+
     logger = get_logger("app")
     logger.info("startup", app=settings.APP_NAME, env=settings.ENVIRONMENT)
     yield
@@ -57,6 +57,7 @@ def create_app() -> FastAPI:
 
     # ── Routers ────────────────────────────────────────────────────
     from app.api.v1.router import api_v1_router
+
     app.include_router(api_v1_router, prefix=settings.API_V1_STR)
 
     return app

@@ -23,5 +23,6 @@ class FeatureFlagRepository(BaseRepository[FeatureFlag]):
         flag = await self.get_by_name(tenant_id, name)
         if flag is None:
             from app.core.config import settings
+
             return settings.FEATURE_FLAG_DEFAULT_STATE
         return flag.is_enabled

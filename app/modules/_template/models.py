@@ -5,9 +5,8 @@ Description: {{MODULE_DESCRIPTION}}
 Replace {{MODULE_NAME}} with your module slug (e.g., dental, beauty, legal).
 This file defines the SQLAlchemy models for the module.
 """
-from __future__ import annotations
 
-from app.models.base import TenantBaseModel
+from __future__ import annotations
 
 
 # class MyEntity(TenantBaseModel):

@@ -8,11 +8,12 @@ Creates:
 - Default roles and permissions
 - Default subscription plans
 """
+
 from __future__ import annotations
 
 import asyncio
-import sys
 import os
+import sys
 
 # Ensure the project root is on sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,7 +28,6 @@ from app.models.permission import Permission
 from app.models.role import Role
 from app.models.subscription_plan import SubscriptionPlan
 from app.models.user import User
-
 
 PERMISSIONS = [
     ("users:read", "users", "read"),
