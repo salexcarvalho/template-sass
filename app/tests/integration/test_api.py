@@ -24,17 +24,9 @@ async def test_get_me(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
-async def test_login() -> None:
-    # Use a fresh unauthenticated client
-    from httpx import ASGITransport
-    from httpx import AsyncClient as FreshClient
-
-    from app.main import create_app
-
-    app = create_app()
-    async with FreshClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-        response = await ac.post(
-            "/api/v1/auth/login",
-            json={"email": "nobody@example.com", "password": "wrongpass"},
-        )
+async def test_login(anon_client: AsyncClient) -> None:
+    response = await anon_client.post(
+        "/api/v1/auth/login",
+        json={"email": "nobody@example.com", "password": "wrongpass"},
+    )
     assert response.status_code == 401

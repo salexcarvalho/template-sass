@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import asyncio
 import uuid
-from collections.abc import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 from app.core.security import create_access_token, hash_password
@@ -19,18 +19,11 @@ from app.models.user import User
 # ── Test database engine ──────────────────────────────────────────────
 TEST_DATABASE_URL = str(settings.DATABASE_URL).replace("/sass_db", "/sass_test")
 
-test_engine = create_async_engine(TEST_DATABASE_URL, echo=False)
+test_engine = create_async_engine(TEST_DATABASE_URL, echo=False, poolclass=NullPool)
 TestSessionLocal = async_sessionmaker(test_engine, expire_on_commit=False)
 
 
-@pytest.fixture(scope="session")
-def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
-    loop = asyncio.new_event_loop()
-    yield loop
-    loop.close()
-
-
-@pytest_asyncio.fixture(scope="session", autouse=True)
+@pytest_asyncio.fixture(scope="session", loop_scope="session", autouse=True)
 async def setup_db() -> AsyncGenerator[None, None]:
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
@@ -72,6 +65,7 @@ async def admin_user(db: AsyncSession, organization: Organization) -> User:
         email_verified=True,
         organization_id=organization.id,
         tenant_id=organization.id,
+        roles=[],
     )
     db.add(user)
     await db.flush()
@@ -93,7 +87,8 @@ def admin_token(admin_user: User) -> str:
 
 
 @pytest_asyncio.fixture
-async def client(db: AsyncSession, admin_token: str) -> AsyncGenerator[AsyncClient, None]:
+async def anon_client(db: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
+    """Unauthenticated client sharing the test session (no Authorization header)."""
     app = create_app()
 
     from app.core.dependencies import get_db
@@ -104,5 +99,11 @@ async def client(db: AsyncSession, admin_token: str) -> AsyncGenerator[AsyncClie
     app.dependency_overrides[get_db] = override_db
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
-        ac.headers["Authorization"] = f"Bearer {admin_token}"
         yield ac
+
+
+@pytest_asyncio.fixture
+async def client(anon_client: AsyncClient, admin_token: str) -> AsyncClient:
+    """Client authenticated as the superadmin test user."""
+    anon_client.headers["Authorization"] = f"Bearer {admin_token}"
+    return anon_client

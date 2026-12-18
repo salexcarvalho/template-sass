@@ -29,5 +29,8 @@ class Organization(BaseModel):
         "Subscription", back_populates="organization", lazy="noload"
     )
     feature_flags: Mapped[list[FeatureFlag]] = relationship(
-        "FeatureFlag", back_populates="organization", lazy="noload"
+        "FeatureFlag",
+        back_populates="organization",
+        primaryjoin="Organization.id == foreign(FeatureFlag.tenant_id)",
+        lazy="noload",
     )
